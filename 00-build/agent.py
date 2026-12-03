@@ -138,16 +138,21 @@ def banner(text: str) -> None:
 
 
 def emit_deliverable(which: str, draft: str, *, accepted: bool,
-                     reason: str, cost: float) -> None:
+                     reason: str, cost: float, held_as: str = "escalated") -> None:
     """Surface AND persist Cortex's drafted status update so it can't get lost in
     the scroll-back. This is still a DRAFT held for human review, never a post,
-    there is no publish tool, and an escalated run is held on purpose.
+    there is no publish tool, and a stuck or escalated run is held on purpose.
 
-    Runs on every exit: an accepted pass prints the FINAL update; a bound trip or
-    escalation prints the LAST draft it managed to write plus why it was held.
+    Runs on every exit: an accepted pass prints the FINAL update; a stuck stop
+    logs why the data was missing; a bound trip or escalation prints the LAST
+    draft it managed to write plus why it was held.
     """
-    banner("FINAL STATUS UPDATE (draft, validator-approved, NOT posted)" if accepted
-           else "LAST DRAFT (held, NOT posted, escalated to a human)")
+    if accepted:
+        banner("FINAL STATUS UPDATE (draft, validator-approved, NOT posted)")
+    elif held_as == "stuck":
+        banner("LAST DRAFT (held, NOT posted, stuck — logged)")
+    else:
+        banner("LAST DRAFT (held, NOT posted, escalated to a human)")
     if draft.strip():
         print(draft.rstrip())
     else:
@@ -158,7 +163,7 @@ def emit_deliverable(which: str, draft: str, *, accepted: bool,
     if draft.strip():
         OUTPUT_DIR.mkdir(exist_ok=True)
         out = OUTPUT_DIR / f"status-update-{which}.md"
-        state = "accepted by validator" if accepted else "HELD, escalated"
+        state = "accepted by validator" if accepted else f"HELD, {held_as}"
         out.write_text(
             f"<!-- Cortex draft, {state}; NOT posted. Run cost ~ ${cost:.4f}. -->\n"
             f"<!-- {reason} -->\n\n{draft.rstrip()}\n", encoding="utf-8")
@@ -172,6 +177,21 @@ def _text_from_content(content) -> str:
         if getattr(block, "type", None) == "text":
             parts.append(block.text)
     return "".join(parts)
+
+
+def _finish_kind(text: str) -> str:
+    """Last explicit finish marker wins. No marker is treated as a draft (DONE)
+    so the critic still checks it. STUCK and ESCALATE never count as success."""
+    kind = "done"
+    for line in text.splitlines():
+        stripped = line.strip().lstrip("#").strip().upper()
+        if stripped.startswith("STUCK"):
+            kind = "stuck"
+        elif stripped.startswith("ESCALATE"):
+            kind = "escalate"
+        elif stripped.startswith("DONE"):
+            kind = "done"
+    return kind
 
 
 def run(which: str = "happy") -> None:
@@ -229,10 +249,24 @@ def run(which: str = "happy") -> None:
             messages.append({"role": "user", "content": tool_results})
             continue
 
-        # No tool calls => Cortex produced a proposed output. Validate it.
+        # No tool calls => Cortex produced a proposed output.
         proposed = _text_from_content(resp.content)
         last_draft = proposed
         print(f"\n[step {step}] PROPOSED OUTPUT:\n{proposed}")
+
+        kind = _finish_kind(proposed)
+        if kind == "stuck":
+            banner("STUCK, required data could not be retrieved. Stopping and logging. "
+                   f"Nothing invented, nothing posted. Run cost ≈ ${bounds.cost:.4f}")
+            emit_deliverable(which, proposed, accepted=False, held_as="stuck",
+                             reason="stuck: data could not be retrieved", cost=bounds.cost)
+            return
+        if kind == "escalate":
+            banner("ESCALATE, handing this to a human. Nothing posted, no commitments "
+                   f"made. Run cost ≈ ${bounds.cost:.4f}")
+            emit_deliverable(which, proposed, accepted=False, held_as="escalated",
+                             reason="escalate: human judgment required", cost=bounds.cost)
+            return
 
         banner("CRITIC, independent validation")
         verdict = review(client, MODEL, proposed, "\n".join(source_log))
@@ -249,15 +283,15 @@ def run(which: str = "happy") -> None:
                              reason="validator passed", cost=bounds.cost)
             return
 
+        revisions += 1
         if revisions >= MAX_REVISIONS:
-            reason = f"validator rejected {MAX_REVISIONS}x (revision cap)"
+            reason = f"validator rejected {revisions}x (revision cap {MAX_REVISIONS})"
             banner(f"REVISION CAP hit ({MAX_REVISIONS}). Escalating to a human "
                    f"instead of looping. Run cost ≈ ${bounds.cost:.4f}")
             emit_deliverable(which, last_draft, accepted=False,
                              reason=reason, cost=bounds.cost)
             return
 
-        revisions += 1
         print(f"\n-> critic rejected; revision {revisions}/{MAX_REVISIONS}")
         messages.append({"role": "assistant", "content": resp.content})
         messages.append({"role": "user", "content":

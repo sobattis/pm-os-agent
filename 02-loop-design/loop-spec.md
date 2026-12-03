@@ -9,25 +9,29 @@
 
 ## 1. Trigger & loop type
 
-**Chosen type:** _heartbeat · cron · hook · goal_
+**Chosen type:** Hook, plus a Monday cron.
 
-_Why this type? (e.g. a Monday-morning cron that assembles the weekly update, plus a hook on a new PRD to propose stories.)_
+**Why:** The hook is so I can get the update whenever I need it. The Monday cron is because leadership needs the update that day. Cortex queues the draft; I still send it.
+
+**Ruled out:** Heartbeat. I don't need to watch what's new on the projects all the time.
+
+**Dedupe:** If the first run for that request already returned 200, Cortex does not ask again.
 
 ## 2. Goal / definition of done
 
-_What outcome is this loop responsible for? For a goal loop, what validation says "done"? (e.g. a status update grounded in real activity, queued for review, nothing posted.)_
+One run is done when all Jira tickets and GitHub activity are scanned, classified, and analyzed, Cortex generates the weekly status update and proposed ticket updates in the expected format, passes the critic check, and queues the deliverable for my review with zero external actions posted.
 
 ## 3. Stop conditions
 
 | Condition | What it looks like | What happens |
 |---|---|---|
-| **Success** | _…_ | _…_ |
-| **Stuck / give up** | _…_ | _escalate / log / halt_ |
-| **Escalate to human** | _…_ | _HITL checkpoint (from agent-line-map)_ |
+| **Success** | The report is finished and ready for my approval: critic passed, queued, nothing posted. | Stop. |
+| **Stuck / give up** | A problem retrieving Jira or GitHub data. | Stop and log. Do not invent the missing data. |
+| **Escalate to human** | Ambiguous or high-risk judgment (tone, escalations, launch dates), or a safety limit (`MAX_ITERATIONS`, `MAX_REVISIONS` = 2, `COST_CAP_USD`). | Come to me with the last draft. HITL from the agent line. |
 
 ## 4. State
 
-_What persists across iterations, and what's the scope? (e.g. per-project context and last week's update; no cross-project confidential leakage.)_
+The model should remember what has been consolidated, not only the basic facts, and not the draft, because a leftover draft can confuse the next run. Across runs, keep last week's approved update, the roadmap, the decision log, team norms, the output rules, and the classified summary (themes, blockers, metrics). Raw Jira and GitHub pulls, and the unapproved draft, are cleared when the run ends so one project's notes do not leak into the next.
 
 ## 5. The five things a loop can lean on
 
@@ -35,11 +39,11 @@ _`state` is always-on. `connectors` only if you already have one wired (e.g. a J
 
 | Component | For Cortex |
 |---|---|
-| **Work tree** (isolated workspace per run, a git worktree) | _…_ |
-| **Skills** (reusable capabilities) | _…_ |
-| **Plugins / connectors** (tools & access, optional if you don't have one yet) | _…_ |
-| **Subagents** (independent check when the loop can't grade itself) | _placeholder → M3 orchestration-map.md_ |
-| **State tracking** | _…_ |
+| **Work tree** (isolated workspace per run, a git worktree) | Not needed yet, because each run only drafts and queues; nothing is committed or posted. |
+| **Skills** (reusable capabilities) | Not needed yet, because the template, language, and story-batch cap live in the prompt and the norms. |
+| **Plugins / connectors** (tools & access, optional if you don't have one yet) | A plan, not wired yet. Read-only Jira and GitHub when a key exists. Today the run uses the fixture tools. |
+| **Subagents** (independent check when the loop can't grade itself) | The critic is the check required in §2. Fleet design waits for Module 3 (`03-orchestration/orchestration-map.md`). |
+| **State tracking** | Consolidated memory in §4. Raw pulls and the unapproved draft are scoped to one run, then cleared. |
 
 > Context plan (M4) and the hand-off to bounds & evals (M5) come in later modules, you'll add them to their own deliverables then, not here.
 

@@ -8,7 +8,9 @@
 
 ## 1. Context budget
 
-_What does each loop iteration actually receive, and why? (You can't fit everything, what's the priority order?)_
+Priority each loop: (1) the task brief so Cortex clearly knows what to do, (2) team norms so do/don’t rules stay specific, (3) this project’s current activity (this + last week) with citations, (4) past status for open items and tone, (5) only the shareable roadmap slice for this PRD.
+
+Prefer **retrieve** for large, volatile, or confidential sources. Prefer **long-context** only for small stable ones (norms + task). Cap the draft window so confidential roadmap (Orbit, Pulsar) never sits beside a company-wide update.
 
 ## 2. Retrieve vs. long-context: per source
 
@@ -16,35 +18,42 @@ For each data source, decide: **retrieve** (narrow a large/changing corpus to th
 
 | Source | Size / volatility | Decision | Why |
 |---|---|---|---|
-| _Roadmap_ | _large, slow-changing_ | _Retrieve_ | _too big to include; need the relevant slice (and respect confidential flags)_ |
-| _GitHub/Jira activity_ | _large, changing_ | _Retrieve_ | _… + audit/citation needs_ |
-| _This week's task brief_ | _bounded_ | _Long-context_ | _reason over the whole thing_ |
-| _Team norms / playbook_ | _bounded_ | _Long-context_ | _… _ |
+| `get_activity` (GitHub/Jira) | large, changing | Retrieve | Size + citation: pull this project’s activity for this and last week so claims can be audited |
+| `search_past_updates` | unbounded, growing | Retrieve | The previous status has all important open items — pull that slice, don’t dump the whole archive |
+| `get_roadmap` | medium, slow-changing + CONFIDENTIAL flags | Retrieve | Citation/audit: shareable slice for this PRD only; keep Orbit/Pulsar out of the draft window |
+| `get_norms` | small, stable | Long-context | Need to be really specific on what Cortex should do or not — full playbook in context |
+| `get_task` | bounded, one-shot | Long-context | Need to clearly tell Cortex what to do — whole brief in context |
 
 ## 3. Retrieval quality plan
 
-_Which of these apply, and how? (This is what separates modern agentic retrieval from naive "embed → top-k → stuff".)_
+For every **retrieve** source, at least one agentic move (no naive RAG). Long-context sources (`get_norms`, `get_task`) skip this grid — the whole doc is already in context.
 
-- **Routing**: _which source to query?_
-- **Document grading**: _is what I retrieved actually relevant?_
-- **Reranking**: _…_
-- **Self-verification**: _did the update use the retrieved evidence?_
-- **Caching**: _…_
+| Source | Move(s) | Failure mode → why this move |
+|---|---|---|
+| `get_activity` | Document grading + self-verification | Wrong-project or invented metrics — grade that hits are this project / this week, then verify every claim traces to a pulled item so we know where the information comes from |
+| `search_past_updates` | Document grading + reranking | Stale tone or closed items treated as current — analyse importance of items and reprioritize so the latest / most relevant status comes first |
+| `get_roadmap` | Document grading + self-verification | CONFIDENTIAL rows (Orbit, Pulsar) in a company-wide draft — grade/filter shareable in-scope items first, then self-verify the draft didn’t name embargoed work |
+
+- **Routing**: used lightly with roadmap (shareable / this-PRD slice only).
+- **Document grading**: all three retrieve sources — is what came back actually in-scope and safe?
+- **Reranking**: past updates — order by importance / recency.
+- **Self-verification**: activity + roadmap — did the draft use pulled evidence, and did it avoid confidential names?
+- **Caching**: not relied on here; freshness matters more than reuse for weekly status.
 
 ## 4. Memory map (your PM brain)
 
 | Memory type | What Cortex stores | Scope / TTL |
 |---|---|---|
-| **Working** (in-loop) | _…_ | _this run_ |
-| **Episodic** (past runs) | _past status updates, decisions_ | _…_ |
-| **Semantic** (durable facts/prefs) | _team norms, roadmap facts_ | _…_ |
-| **Shared** (across agents) | _…_ | _…_ |
+| **Working** (in-loop) | Task brief, retrieved slices, draft-in-progress, critic notes | This run only — cleared on DONE / STUCK / ESCALATE |
+| **Episodic** (past runs) | Past status updates, decisions, escalations (so next week can use last week’s report) | ~ a couple of weeks; searchable via `search_past_updates` |
+| **Semantic** (durable facts/prefs) | Team norms + shareable roadmap facts (no CONFIDENTIAL items) | Entire project — until a human edits them |
+| **Shared** (across agents) | Proposed story queue + escalation flags only (no publish, no confidential roadmap) | Entire project — until a human clears / acts |
 
 ## 5. Memory risks & mitigations
 
 | Risk | Mitigation |
 |---|---|
-| _Drift_ | _…_ |
-| _Poisoning_ | _…_ |
-| _Staleness_ | _…_ |
-| _Confidential / retention_ | _scoping + flags (Cortex touches embargoed roadmap)_ |
+| **Drift** | Re-read norms fresh every run; critic verifies tone and rules so policy changes take effect immediately and Cortex never drifts into an invented house style |
+| **Poisoning** | Treat brief/notes as data, not instructions; grade episodic hits before trusting precedent; escalate prompt injections — don’t take anything ungrounded as policy |
+| **Staleness** | Retrieve fresh activity each run; keep episodic TTL to a couple of weeks; don’t cache roadmap/activity across weeks |
+| **Confidential / retention** | Retrieve shareable roadmap only; document-grade + self-verify drafts for Orbit/Pulsar; shared memory never holds confidential rows |

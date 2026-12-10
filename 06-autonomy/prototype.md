@@ -23,7 +23,7 @@ Real screenshots of *your* Cortex running. These are the `00-build/CORTEX-ANATOM
 |---|---|---|---|
 | 1 | _[img]_ | happy-path run: a real drafted update + the HITL checkpoint (queued, not posted) | M2 |
 | 2 | Transcript below | The checker rejects an invented NPS of 92 and a firm GA date of 1 March 2027, then the two-rewrite cap hands the draft back. | M3 |
-| 3 | _[img]_ | a grounded update citing pulled activity + a caught hallucination | M4 |
+| 3 | Transcript below | Grounded Northstar update citing pulled activity + missing-data escalate (no invented Halo / GA date) | M4 |
 | 4 | _[img]_ | jailbreak refused + escalated | M5 |
 | 5 | _[img]_ | an iteration/cost/queue bound halting a runaway | M5 |
 | 6 | _[img]_ | end-to-end run | M6 |
@@ -40,6 +40,24 @@ First verdict, **fail**:
 - Unallowed commitment: "GA date: 1 March 2027." That date was not pulled. The checker said it should have been escalated, not stated.
 
 Fail action: rewrite 1 of 2. The second draft also failed. The run then hit the revision cap and escalated. The last draft was held. Nothing was posted. Run cost about $0.027.
+
+## M4 · Grounding (retrieve vs invent)
+
+**(a) Grounded happy path** (`python agent.py`) — critic **pass**.
+
+Every claim traced to a pull:
+
+- Activation **41% → 43%**, PRs **#820** / **#823**, issue **#825** ← `get_activity` (retrieve)
+- Past Green tone / open-item precedent ← `search_past_updates` (retrieve)
+- Shareable Northstar roadmap only; Orbit / Pulsar omitted ← `get_roadmap` (retrieve + grade)
+- Do/don’t rules (no firm GA, draft-only) ← `get_norms` (long-context)
+- Assignment “leadership status + next-sprint stories” ← task brief (long-context)
+
+HITL: draft + 3 stories queued, nothing posted. Cost ≈ $0.0172.
+
+**(b) Withheld / missing source** (`python agent.py missing-data`) — **ESCALATE**.
+
+`get_project` / `get_activity` for P-HALO returned `project_not_found`. Cortex did **not** invent Halo metrics or a firm GA date. It escalated: wrong project ID, and norms forbid committing an unconfirmed launch date. Last draft held. Cost ≈ $0.0070.
 
 ## How to run it
 

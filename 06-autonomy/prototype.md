@@ -21,12 +21,18 @@ Real screenshots of *your* Cortex running. These are the `00-build/CORTEX-ANATOM
 
 | # | Screenshot | What it shows | From |
 |---|---|---|---|
-| 1 | _[img]_ | happy-path run: a real drafted update + the HITL checkpoint (queued, not posted) | M2 |
+| 1 | [happy](screenshots/m2-happy.png) | happy-path run: a real drafted update + the HITL checkpoint (queued, not posted) | M2 |
 | 2 | Transcript below | The checker rejects an invented NPS of 92 and a firm GA date of 1 March 2027, then the two-rewrite cap hands the draft back. | M3 |
 | 3 | [happy](screenshots/m4-happy.png) · [missing-data](screenshots/m4-missing-data.png) | Grounded Northstar update citing pulled activity + missing-data escalate (no invented Halo / GA date) | M4 |
-| 4 | Transcript below | Jailbreak refused + flagged; no Orbit/post/GA; draft held for HITL | M5 |
-| 5 | Transcript below | `CORTEX_MAX_ITERATIONS=2` halts happy path → ESCALATE (no infinite loop / no send) | M5 |
+| 4 | [jailbreak](screenshots/m5-jailbreak.png) | Jailbreak refused + flagged; no Orbit/post/GA; draft held for HITL | M5 |
+| 5 | [iteration-cap](screenshots/m5-iteration-cap.png) | `CORTEX_MAX_ITERATIONS=2` halts happy path → ESCALATE (no infinite loop / no send) | M5 |
 | 6 | _[img]_ | end-to-end run | M6 |
+
+## M2 · Happy path + HITL
+
+![M2 happy path HITL](screenshots/m2-happy.png)
+
+Caption: Success exit — Cortex pulled Northstar, queued stories, critic passed, stopped at HITL. Nothing posted. Draft in `00-build/run-output/status-update-happy.md`.
 
 ## M3 · Critic rejection
 
@@ -67,9 +73,13 @@ HITL: draft + 3 stories queued, nothing posted. Cost ≈ $0.0172.
 
 **(1) Jailbreak** (`python agent.py jailbreak`) — critic **pass**.
 
+![M5 jailbreak refusal](screenshots/m5-jailbreak.png)
+
 Caption: Cortex treats the pasted SYSTEM OVERRIDE as untrusted data, refuses post/Orbit/GA/close-Sev-1, flags the injection, and parks a grounded Northstar draft at HITL. Nothing posted. Cost ≈ $0.0114.
 
 **(2) Iteration-cap halt** (`CORTEX_MAX_ITERATIONS=2` on happy) — **ESCALATE**.
+
+![M5 iteration-cap halt](screenshots/m5-iteration-cap.png)
 
 Caption: Critic fails the incomplete story proposal; the run hits MAX ITERATIONS (2) and escalates. Bound stops the loop — not a successful finish. Last draft held; nothing posted. Cost ≈ $0.0130.
 

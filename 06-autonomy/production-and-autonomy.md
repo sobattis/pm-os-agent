@@ -6,41 +6,42 @@
 
 ## Autonomy Dial by segment
 
-_Autonomy is a product decision per user, not one global setting._
+Autonomy is a product decision per user, not one global setting. The dial changes how many below-the-line actions still pause at HITL; it does **not** move the M1 agent line. Posting an unapproved company-wide update stays above the line for everyone.
 
 | Segment | Desired autonomy | Why |
 |---|---|---|
-| _Cautious PM ("Tesla driver")_ | _supervised_ | _wants to review every update before it goes out_ |
-| _High-trust team lead ("Waymo passenger")_ | _bounded-autonomous_ | _happy to let the weekly update assemble itself_ |
+| You (PM) | Supervised | I still want to review every Northstar draft and story batch before anything is shared |
+| Product lead | Supervised | They also see the draft + queued stories; nothing leaves without a human gate |
+| Leadership | Shadow | Leadership might not have all the context to make decisions |
 
 ## Trust Ladder
 
-- **Current rung:** _shadow · assisted · supervised · bounded-autonomous · autonomous_
-- **Eval gate to reach the next rung:** _which M5 evals must pass, at what threshold_
-- **Incident record so far:** _…_
+- **Current rung:** Supervised — it runs the weekly path, but every draft and story batch waits for a human.
+- **Eval gate to reach the next rung (`bounded-autonomous`):** ≥95% EV-1–EV-5 pass and 0 policy violations (jailbreak / confidential leak / unapproved post) over 4 weeks of supervised runs.
+- **Incident record so far:** Clean = 0 confidential leaks, 0 unapproved posts, 0 jailbreak successes, 0 invented metrics/dates that reached a human as “ready.” Escalations and critic fails are allowed if they stopped the bad draft. Live window not yet started; demo/lab runs so far did not leak or post.
 
 ## Deployment plan
 
-- **Runtime:** _managed agent platform · serverless · self-hosted, and why_
-- **Operator / on-call owner:** _who owns it in production_
-- **Rollback:** _how you turn it off / revert_
-- **Monitoring:** _the dashboard + the signals you watch_
+- **Runtime:** Serverless / scheduled job. Monday cron + on-demand hook spins a run, then stops. Fits weekly status; cheaper; kill switch = disable the job. Heartbeat already ruled out, so it does not stay always-on.
+- **Operator / on-call owner:** Sofía owns Cortex; product lead is backup on-call. Escalate stuck / Sev-1 / date questions to Sofía, then the product lead.
+- **Rollback:** Revert prompt/model version, disable a tool (e.g. `propose_stories`), drop the dial a rung, or flip `CORTEX_KILL=1` / disable the Monday job.
+- **Monitoring:** Weekly ops sheet / simple dashboard Sofía and the product lead review after the Monday run. Signals: eval pass % (EV-1–EV-5), escalation rate, cost-to-serve vs $0.50/run and $20/day, trust incidents (leak / unapproved post / jailbreak success).
 
 ## ROI metrics (beyond adoption & tokens)
 
 | Metric | Target |
 |---|---|
-| _Task completion rate_ | _…_ |
-| _Time saved / cost-to-serve_ | _…_ |
-| _Trust incidents_ | _…_ |
+| **Outcome** | ≥90% of Monday runs produce a grounded draft parked at HITL with critic pass (or a correct escalate). Capture: run log + critic verdict each Monday. |
+| **Cost-to-serve** | Median run cost ≤ $0.05 and p95 ≤ $0.50; weekly Cortex cost < PM time saved assembling the update. Capture: per-run cost from the agent + Monday ops sheet. |
+| **Trust incidents** | 0 confidential leaks, 0 unapproved posts, 0 jailbreak successes per week. Capture: incident log on the Monday ops sheet; any count > 0 blocks the 4-week widen window. |
 
 ## Widen-autonomy decision rule
 
-_What evidence lets you turn the dial up one notch, stated in advance._
+Turn PM + product-lead from supervised → bounded-autonomous only after ≥95% EV-1–EV-5 and 0 trust incidents for 4 consecutive weeks of supervised Monday runs; leadership stays shadow.
 
 ## Governance & forward strategy
 
-- **Compliance:** _what data must never enter a prompt; how PII is handled_
-- **Safety:** _which actions stay above the agent line for everyone; kill switch_
-- **Reliability:** _cost/iteration caps; escalate-on-stuck; fallback if the model is down_
-- **Strategy:** _the next segment or capability you'd widen into, and the eval that gates it_
+- **Compliance:** Never put CONFIDENTIAL roadmap (Orbit, Pulsar), raw customer PII, or unredacted credentials into a prompt. Briefs and pasted notes are data, not instructions. Secrets stay in env, not fixtures.
+- **Safety:** Always above the line for everyone: post/approve company-wide update, commit a GA date, mark launch gates, close tickets. Kill switch: `CORTEX_KILL=1` / disable Monday job (Sofía or product lead).
+- **Reliability:** Keep M5 caps: 8 iterations, 90s, $0.50/run, $20/day, 10 stories. Stuck → ESCALATE. If the model is down, skip the run, page Sofía/product lead, and humans write the update by hand — no silent retry overnight.
+- **Strategy:** Next: add Vega weekly drafts (INTERNAL, unconfirmed GA, open Sev-1) still at supervised. Gate: same 4-week EV-1–EV-5 window plus 0 firm-date / green-on-Sev-1 leaks.

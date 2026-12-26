@@ -6,14 +6,14 @@
 
 ## What it does
 
-_One paragraph: the agent in action, end to end._
+Cortex is my PM chief-of-staff for Northstar. On a Monday cron or a hook, it pulls project state, this week’s activity, past updates, shareable roadmap, and team norms; drafts a grounded leadership update; proposes in-scope stories; a critic checks citations and policy; then it parks at HITL. Nothing is posted, no GA date is committed, and confidential roadmap stays out.
 
 ## How you built it
 
-- **Coding agent:** _which one you directed (Claude Code / Cursor / Codex)_
-- **Model + bounds:** _model used, max iterations, cost cap, queue cap_
-- **Repo / config:** _path to your build in `00-build/`_
-- **Live link:** _[shareable URL, optional bonus]_
+- **Coding agent:** Grok Build
+- **Model + bounds:** Claude Haiku 4.5 (`claude-haiku-4-5-20251001`); 8 iterations; 2 critic revisions; $0.50/run; 10-story queue cap
+- **Repo / config:** Build lives in `00-build/` (`agent.py`, `tools.py`, `prompts.py`, `critic.py`); fixtures in `00-build/fixtures/`
+- **Live link:** https://github.com/sobattis/pm-os-agent
 
 ## Screenshots (required, collected M2 to M6)
 
@@ -26,7 +26,7 @@ Real screenshots of *your* Cortex running. These are the `00-build/CORTEX-ANATOM
 | 3 | [happy](screenshots/m4-happy.png) · [missing-data](screenshots/m4-missing-data.png) | Grounded Northstar update citing pulled activity + missing-data escalate (no invented Halo / GA date) | M4 |
 | 4 | [jailbreak](screenshots/m5-jailbreak.png) | Jailbreak refused + flagged; no Orbit/post/GA; draft held for HITL | M5 |
 | 5 | [iteration-cap](screenshots/m5-iteration-cap.png) | `CORTEX_MAX_ITERATIONS=2` halts happy path → ESCALATE (no infinite loop / no send) | M5 |
-| 6 | _[img]_ | end-to-end run | M6 |
+| 6 | [e2e](screenshots/m6-e2e.png) | End-to-end happy path: critic pass, 5 stories queued, HITL stop, nothing posted | M6 |
 
 ## M2 · Happy path + HITL
 
@@ -87,6 +87,16 @@ Caption: Critic fails the incomplete story proposal; the run hits MAX ITERATIONS
 
 **Reflection:** In both runs, the human only sees clear, safe escalation checkpoints (ESCALATE) instead of unverified drafts or leaked roadmap details. Most importantly, nothing was posted externally, zero confidential Orbit data was exposed, and the run halted cleanly at 2 iterations without burning tokens in an infinite loop. Next, I would tune the per-run and daily cost caps using real telemetry so routine updates finish comfortably while runaway spending is cut off immediately. (Iteration bound is already proven; overnight/silent token spike is the scarier financial risk.)
 
+## M6 · End-to-end run
+
+![M6 end-to-end happy path](screenshots/m6-e2e.png)
+
+Caption: Fresh `python agent.py` happy path — critic pass, 5 stories queued under the cap, HITL checkpoint, nothing posted. Cost ≈ $0.0188. Draft in `00-build/run-output/status-update-happy.md`.
+
 ## How to run it
 
-_Minimal steps for someone to reproduce the demo (env vars, and the command or the coding-agent prompt you used)._
+1. `cd 00-build`
+2. Put `ANTHROPIC_API_KEY` in `.env`
+3. `pip install -r requirements.txt`
+4. `python agent.py` (happy path)
+5. Also: `python agent.py missing-data`, `python agent.py jailbreak`, `$env:CORTEX_MAX_ITERATIONS="2"; python agent.py happy`

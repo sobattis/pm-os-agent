@@ -6,16 +6,18 @@
 
 ## Friction
 
-_Where did the build fight you? (Loop stop conditions? Context budget? The validator? Bounds?)_
+The critic + story proposal path — it sometimes listed stories in chat instead of calling `propose_stories`, so the M5 iteration-cap run failed and escalated. Also: confidential roadmap must stay out of the draft window.
 
 ## Learning
 
-_The two or three things you now understand about shipping agents that you didn't before the course._
+1. The agent line only holds if HITL + no standing write creds enforce it.
+2. Retrieve vs long-context is a safety call, not just a cost call.
+3. Bounds must live outside the model — iteration/cost caps, not “please stop.”
 
 ## Aha moment
 
-_The single insight that changed how you'd design your next agent._
+A good draft is not shippable until a separate critic can trace every claim, and confidential context never sits next to a company-wide update.
 
 ## What you'd do differently
 
-_If you rebuilt Cortex from scratch, what changes?_
+Force `propose_stories` before DONE when the task asks for stories; filter confidential roadmap in the tool, not only in the prompt; start the 4-week eval window before widening the dial.

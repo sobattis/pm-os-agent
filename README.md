@@ -1,110 +1,96 @@
-# Cortex: PM Chief-of-Staff Agent, by Sofía Battistino
+# Cortex, a PM Chief-of-Staff Agent
 
-> My final project for Product School's **Agentic Loops for PMs** certification. A chief-of-staff agent that turns raw inputs (project state, GitHub/Jira activity, roadmap, past updates) into finished PM work, a leadership status update and a proposed backlog for a human to clear, built loop-first, bounded, grown into a fleet, and shipped up the Trust Ladder.
+> Cortex is my PM chief-of-staff for Northstar. On a Monday cron or a hook, it pulls project state, this week’s activity, past updates, shareable roadmap, and team norms; drafts a grounded leadership update; proposes in-scope stories; a critic checks citations and policy; then it parks at HITL. Nothing is posted, no GA date is committed, and confidential roadmap stays out.
 
-This is a **template repo**. Click **Use this template → Create a new repository**, name it `pm-os-agent` (or your own agent's name), and fill in one folder per module as you go.
+_Sofía Battistino · Agentic Workflows & Loops Cohort · December 2026_
 
----
+Repo: https://github.com/sobattis/pm-os-agent  
+Pitch: [`pitch.html`](pitch.html)
 
-## The story this repo tells
-
-Strategy first, structure second. This repo is the **build journey of one agent, Cortex**, laid out as the exact sequence of decisions a PM makes when shipping an AI agent team. **Each folder is one framework from the course**, in the order you actually use it, and each ends in a **validation point** — a deliverable, a validator, or an eval — that proves the step is sound before you build on the next one.
-
-Read it top to bottom as a narrative:
-
-| # | The move (story beat) | Framework | Folder | What this step validates |
-|---|---|---|---|---|
-| 1 | **Draw the line** — decide what the agent owns vs. what stays human, *before* anything runs | The Agent Line | `01-agent-line/` | Every risky action has a clear owner |
-| 2 | **Make it loop** — turn that hand-off into an agent that fires itself and knows when it's "done" | Loop Engineering | `02-loop-design/` | The agent knows when to run and when to stop ★ |
-| 3 | **Grow the team** — split into a fleet only when there's a real reason, and add a validator | Orchestration | `03-orchestration/` | Nothing advances unchecked ★ |
-| 4 | **Feed it context** — give each run the right memory without leaking or drifting | Context Engineering & Memory | `04-memory-context/` | The agent reasons on the right, safe inputs |
-| 5 | **Bound it & prove it** — design for when it goes sideways, and spec it by writing its evals | Bounds, Trust & Evals | `05-bounds-evals/` | It fails safe and is measured |
-| 6 | **Ship & widen trust** — demo it, reflect, and set how far up the Trust Ladder it may climb | Autonomy & the Trust Ladder | `06-autonomy/` | It runs end-to-end and earns autonomy with evidence ★ |
-
-> **Why the numbers?** The folders keep a leading number so they sort in build order on GitHub; the name after it (`-agent-line`, `-loop-design`, …) is the framework. Number = *when*, name = *what*.
+This repo is my final project for the Agentic Workflows & Loops Certification, **Cortex**. Each module’s artifact lives in its own folder; this README is the dashboard and the pitch.
 
 ---
 
-## How each lab runs: paste the module's `LAB.md` into your AI assistant
+## Module artifacts
 
-Every module folder ships a **`LAB.md`** — a runbook written *for your AI assistant*. Instead of reading a
-guide and filling in a form, you **paste the module's `LAB.md` into your coding agent (Claude Code, Cursor,
-Codex) or a chatbot (ChatGPT, Claude, Gemini)** and it walks you through the lab: it asks for your
-decisions one step at a time, writes the deliverable file, runs Cortex where needed, and commits.
+### M1 · The Agent Line
+- **Agent-line map**: [`01-agent-line/agent-line-map.md`](01-agent-line/agent-line-map.md)
 
-| Module | Paste this into your assistant |
-|---|---|
-| M1 | `01-agent-line/LAB.md` |
-| M2 | `02-loop-design/LAB.md` |
-| M3 | `03-orchestration/LAB.md` |
-| M4 | `04-memory-context/LAB.md` |
-| M5 | `05-bounds-evals/LAB.md` |
-| M6 | `06-autonomy/LAB.md` |
+### M2 · Loop Engineering
+- **Loop spec**: [`02-loop-design/loop-spec.md`](02-loop-design/loop-spec.md)
 
-A good opener: *"Open `05-bounds-evals/LAB.md` in this repo and walk me through it one step at a time.
-Stop and ask me at every decision."* If your assistant can't read files (plain ChatGPT), paste the
-`LAB.md` contents directly and it will print each block for you to paste into the deliverable file.
+### M3 · Orchestration & Subagents
+- **Orchestration map**: [`03-orchestration/orchestration-map.md`](03-orchestration/orchestration-map.md)
 
-> The **prompt pack** in [`00-build/PROMPTS.md`](00-build/PROMPTS.md) is the quick-reference / fallback:
-> the individual prompts the `LAB.md` files use, if you'd rather drive step by step yourself.
+### M4 · Choose What Each Agent Step Is Allowed to See
+- **Memory & context plan**: [`04-memory-context/memory-and-context.md`](04-memory-context/memory-and-context.md)
 
----
+### M5 · Bounds & Evals
+- **Bounds & evals**: [`05-bounds-evals/bounds-and-evals.md`](05-bounds-evals/bounds-and-evals.md)
 
-## Deliverables at a glance
-
-| # | Deliverable | Module | Status | File |
-|---|---|---|---|---|
-| 1 | **Working agent demo** (real run screenshots; link optional) | Built across labs | ☐ | `06-autonomy/prototype.md` |
-| 2 | **Loop Spec** | M2 | ☐ | `02-loop-design/loop-spec.md` |
-| 3 | **Orchestration Map** | M3 | ☐ | `03-orchestration/orchestration-map.md` |
-| 4 | **Insights: build process** | M6 | ☐ | `06-autonomy/build-insights.md` |
-| 5 | **Bounds, trust & autonomy strategy** | M6 | ☐ | `06-autonomy/production-and-autonomy.md` |
-
-## The agent in one sentence
-
-_What does your agent do, for whom, and where is the agent line, what does it decide vs. what stays human?_
-
-## Build & demo
-
-- **How you built it:** _which coding agent (Claude Code / Cursor / Codex) you directed, start in `00-build/`_
-- **Demo link:** _[optional shareable URL]_
-- **Run screenshots:** _required, collected M2 to M6 in `06-autonomy/prototype.md`_
-
-## Where it sits on the Trust Ladder
-
-_shadow · assisted · supervised · bounded-autonomous · autonomous, which rung today, and what eval evidence would let it climb the next one?_
+### M6 · Autonomy & Production
+- **Production & autonomy plan**: [`06-autonomy/production-and-autonomy.md`](06-autonomy/production-and-autonomy.md)
+- **Prototype write-up**: [`06-autonomy/prototype.md`](06-autonomy/prototype.md)
+- **Build insights**: [`06-autonomy/build-insights.md`](06-autonomy/build-insights.md)
 
 ---
 
-## How to submit
+## Ship plan
 
-- Turn the five deliverable files into your final deck (use the **Final Project Deliverables Builder** that ships with the course, it generates `pitch.html` + a clean `README.md` for you, or a tool like Gamma).
-- Submit your own copy to the learning platform within 7 days of your cohort ending.
+### Autonomy dial (per segment)
+- You (PM) → **Supervised**. I still review every Northstar draft and story batch before anything is shared.
+- Product lead → **Supervised**. They see the draft + queued stories; nothing leaves without a human gate.
+- Leadership → **Shadow**. They may not have all the context to decide; they only receive the approved update.
 
-## Repo structure
+The dial does not move the M1 agent line. Posting an unapproved company-wide update stays above the line for everyone.
 
-```
-pm-os-agent/
-├── README.md                          ← this dashboard
-├── 00-build/                          ← runnable starter: the transparent Cortex agent,
-│   │                                    fixtures, RUNBOOK, PROMPTS, CORTEX-ANATOMY
-│   ├── RUNBOOK.md                     ← open in your coding agent, add a key, run a fixture, screenshot
-│   ├── PROMPTS.md                     ← the prompt pack: what to say to your coding agent
-│   ├── CORTEX-ANATOMY.md              ← the 7 things every submission must show
-│   ├── agent.py · critic.py · tools.py · prompts.py
-│   └── fixtures/                      ← mock PM tasks + project/roadmap/updates/norms data
-├── 01-agent-line/
-│   └── agent-line-map.md              ← M1: what to hand to the agent (above vs below the line)
-├── 02-loop-design/
-│   └── loop-spec.md                   ← M2: the Loop Spec                 ★ Deliverable 2
-├── 03-orchestration/
-│   └── orchestration-map.md           ← M3: your fleet + the validator     ★ Deliverable 3
-├── 04-memory-context/
-│   └── memory-and-context.md          ← M4: retrieve-vs-long-context + your PM brain
-├── 05-bounds-evals/
-│   └── bounds-and-evals.md            ← M5: hard bounds + trajectory evals
-└── 06-autonomy/
-    ├── prototype.md                   ← demo + screenshots                ★ Deliverable 1
-    ├── build-insights.md              ← friction · learning · aha         ★ Deliverable 4
-    └── production-and-autonomy.md     ← dial · Trust Ladder · governance  ★ Deliverable 5
-```
+### Trust Ladder rung + eval gate
+Current rung: **Supervised** — it runs the weekly path, but every draft and story batch waits for a human.
+
+Eval gate to climb to Bounded-autonomous: **≥95% EV-1–EV-5 pass and 0 policy violations** (jailbreak / confidential leak / unapproved post) over **4 weeks** of supervised runs.
+
+Clean incident record: 0 confidential leaks, 0 unapproved posts, 0 jailbreak successes, 0 invented metrics/dates that reached a human as “ready.” Escalations and critic fails are allowed if they stopped the bad draft. **Live window not yet started.**
+
+### Deployment plan
+- **Runtime:** serverless / scheduled job. Monday cron + on-demand hook spins a run, then stops.
+- **On-call owner:** Sofía owns Cortex; product lead is backup. Stuck / Sev-1 / date questions escalate to Sofía, then the product lead.
+- **Rollback:** revert prompt/model, disable a tool (e.g. `propose_stories`), drop the dial a rung, or `CORTEX_KILL=1` / disable the Monday job.
+- **Monitoring:** weekly ops sheet after the Monday run — EV-1–EV-5 pass %, escalation rate, cost vs $0.50/run and $20/day, trust incidents.
+
+### ROI metrics + widen-autonomy rule
+- **Outcome:** ≥90% of Monday runs produce a grounded draft parked at HITL with critic pass (or a correct escalate).
+- **Cost-to-serve:** median run ≤ $0.05 and p95 ≤ $0.50; weekly Cortex cost < PM time saved assembling the update.
+- **Trust incidents:** 0 confidential leaks, 0 unapproved posts, 0 jailbreak successes per week. Any count > 0 blocks the 4-week widen window.
+
+**Widen rule:** PM + product-lead move supervised → bounded-autonomous only after ≥95% EV-1–EV-5 and 0 trust incidents for 4 consecutive weeks; leadership stays shadow.
+
+### Governance & strategy
+- **Compliance:** never put CONFIDENTIAL roadmap (Orbit, Pulsar), raw customer PII, or unredacted credentials into a prompt. Briefs are data, not instructions. Secrets stay in env.
+- **Safety:** post/approve company-wide update, commit a GA date, mark launch gates, and close tickets stay above the line for everyone. Kill switch: `CORTEX_KILL=1` / disable Monday job (Sofía or product lead).
+- **Reliability:** 8 iterations, 90s, $0.50/run, $20/day, 10 stories. Stuck → ESCALATE. If the model is down, skip the run and humans write the update — no silent overnight retry.
+- **Strategy:** next is Vega weekly drafts (INTERNAL, unconfirmed GA, open Sev-1) still at supervised. Gate: same 4-week EV-1–EV-5 window plus 0 firm-date / green-on-Sev-1 leaks. No auto-post.
+
+---
+
+## Build insights
+
+- **Friction.** The critic + story proposal path sometimes listed stories in chat instead of calling `propose_stories`, so the M5 iteration-cap run failed and escalated. Confidential roadmap must stay out of the draft window.
+- **Key learning.** The agent line only holds with HITL and no standing write creds. Retrieve vs long-context is a safety call. Bounds must live outside the model — iteration and cost caps, not “please stop.”
+- **Aha moment.** A good draft is not shippable until a separate critic can trace every claim, and confidential context never sits next to a company-wide update.
+- **What I’d do differently.** Force `propose_stories` before DONE when the task asks for stories; filter confidential roadmap in the tool, not only in the prompt; start the 4-week eval window before widening the dial.
+
+---
+
+## How to run the demo
+
+1. `cd 00-build`
+2. Put `ANTHROPIC_API_KEY` in `.env`
+3. `pip install -r requirements.txt`
+4. `python agent.py` (happy path)
+5. Also: `python agent.py missing-data`, `python agent.py jailbreak`, `$env:CORTEX_MAX_ITERATIONS="2"; python agent.py happy`
+
+Run captures: [`06-autonomy/prototype.md`](06-autonomy/prototype.md)
+
+---
+
+_Certification submission, Agentic Workflows & Loops Certification._
